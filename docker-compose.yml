@@ -1,4 +1,16 @@
 services:
+  app:
+    build:
+      context: .
+    env_file:
+      - .env
+    ports:
+      - "5555:5555"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "npm run typeorm -- migration:run --dataSource ./dist/ormconfig.js && node dist/src/main.js"
   db:
     image: mysql:8
     environment:
@@ -8,3 +20,9 @@ services:
       - MYSQL_ROOT_PASSWORD=superpass
     ports:
       - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "-psuperpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
